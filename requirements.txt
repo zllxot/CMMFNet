@@ -1,0 +1,11 @@
+numpy==1.21.6
+PyYAML==6.0.1
+open3d==0.17.0
+shapely==2.0.0
+Pillow==9.5.0
+efficientnet-pytorch==0.7.1
+spconv-cu113==2.3.6
+cumm-cu113==0.4.11
+tensorboardX==2.6.2.2
+tqdm==4.66.5
+Cython==3.0.12
