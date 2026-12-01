@@ -6,14 +6,6 @@
 > Lei Zhang, Binglu Wang, Yongqiang Zhao, Yuan Yuan, Tianfei Zhou, and Zhijun Li <br>
 > *IEEE Transactions on Cybernetics*, vol. 55, no. 1, pp. 486–498, 2025.
 
-This repository provides the PyTorch implementation of **CMMFNet** for collaborative 3D vehicle detection on OPV2V.
-
-## Overview
-
-When one vehicle has only a partial view of a nearby car, another vehicle may see it from a different angle. CMMFNet encodes each vehicle's LiDAR scan and four camera views in bird's-eye view (BEV). It first aggregates features across vehicles within each modality, then fuses the LiDAR and camera features to predict 3D boxes in the ego vehicle's frame.
-
-The released OPV2V model uses attention to aggregate LiDAR features across vehicles and takes the element-wise maximum of aligned camera BEV features. Shifted-window attention then fuses the two BEV maps. During training, **collaborative depth supervision (CDS)** projects LiDAR returns from multiple vehicles into each camera to supervise depth estimation. **Modality consistency learning (MCL)** uses LiDAR features to guide camera features at positive detection anchors.
-
 ## Installation
 
 Use Linux x86-64 with a C compiler and an NVIDIA driver compatible with CUDA 11.3. The Conda environment includes Python 3.7 and PyTorch 1.12.1.
