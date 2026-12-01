@@ -1,7 +1,10 @@
 # Collaborative Multimodal Fusion Network for Multiagent Perception
 
-> Lei Zhang, Binglu Wang, Yongqiang Zhao, Yuan Yuan, Tianfei Zhou, and Zhijun Li<br>
-> *IEEE Transactions on Cybernetics*, vol. 55, no. 1, pp. 486–498, 2025. [Paper](https://doi.org/10.1109/TCYB.2024.3491756)
+![](figures/framework.jpg)
+
+> [**Collaborative Multimodal Fusion Network for Multiagent Perception**](https://doi.org/10.1109/TCYB.2024.3491756), <br>
+> Lei Zhang, Binglu Wang, Yongqiang Zhao, Yuan Yuan, Tianfei Zhou, and Zhijun Li <br>
+> *IEEE Transactions on Cybernetics*, vol. 55, no. 1, pp. 486–498, 2025.
 
 This repository provides the PyTorch implementation of **CMMFNet** for collaborative 3D vehicle detection on OPV2V.
 
@@ -9,20 +12,7 @@ This repository provides the PyTorch implementation of **CMMFNet** for collabora
 
 When one vehicle has only a partial view of a nearby car, another vehicle may see it from a different angle. CMMFNet encodes each vehicle's LiDAR scan and four camera views in bird's-eye view (BEV). It first aggregates features across vehicles within each modality, then fuses the LiDAR and camera features to predict 3D boxes in the ego vehicle's frame.
 
-![Figure 2 from the paper. LiDAR and camera streams from two vehicles feed a collaborative fusion network and a 3D detection head.](figures/framework.jpg)
-
-*Figure 2 from the paper. Each vehicle shares intermediate features with the ego vehicle for 3D detection.*
-
-The released OPV2V model uses attention to aggregate LiDAR features across vehicles and takes the element-wise maximum of aligned camera BEV features. Shifted-window attention then fuses the two BEV maps. During training, **collaborative depth supervision (CDS)** projects LiDAR returns from multiple vehicles into each camera to supervise depth estimation. **Modality consistency learning (MCL)** uses LiDAR features to guide camera features at positive detection anchors. [Model](opencood/models/cmmfnet.py) · [OPV2V configuration](opencood/hypes_yaml/cmmfnet_opv2v.yaml)
-
-## Results on OPV2V
-
-Table I of the paper reports the following average precision (%) for CMMFNet. [Paper](https://doi.org/10.1109/TCYB.2024.3491756)
-
-| Test split | AP@0.5 | AP@0.7 |
-| --- | ---: | ---: |
-| Default Towns | 92.8 | 87.0 |
-| Culver City | 88.0 | 80.1 |
+The released OPV2V model uses attention to aggregate LiDAR features across vehicles and takes the element-wise maximum of aligned camera BEV features. Shifted-window attention then fuses the two BEV maps. During training, **collaborative depth supervision (CDS)** projects LiDAR returns from multiple vehicles into each camera to supervise depth estimation. **Modality consistency learning (MCL)** uses LiDAR features to guide camera features at positive detection anchors.
 
 ## Installation
 
