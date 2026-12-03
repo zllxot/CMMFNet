@@ -1,13 +1,8 @@
 # CMMFNet on AirV2X
 
-CMMFNet predicts boxes in the ego vehicle's coordinate frame. It uses separate depth heads for ground and aerial cameras, projects all views onto the same BEV grid, and fuses camera and LiDAR features with shifted-window attention. Both settings use collaborative depth supervision (weight 0.5) and modality consistency learning (weight 0.01).
+CMMFNet predicts boxes in the ego vehicle's coordinate frame. It uses separate depth heads for ground and aerial cameras, projects all views onto the same BEV grid, and fuses camera and LiDAR features with shifted-window attention. Training uses collaborative depth supervision (weight 0.5) and modality consistency learning (weight 0.01).
 
-| Setting | Maximum vehicles / RSUs / drones | Target class IDs | Schedule |
-| --- | --- | --- | --- |
-| [B](cmmfnet_airv2x/configs/B.json) (default) | 5 / 5 / 5 | 1–6 | 25 epochs, Adam at 0.002, ×0.1 after epochs 15 and 20 |
-| [A](cmmfnet_airv2x/configs/A.json) | 1 / 0 / 3 | 3–6 | 30 epochs, 5-epoch warmup to 0.001, cosine decay |
-
-The vehicle count includes the ego vehicle. Each setting trains a single detection head over its target classes.
+Each frame includes up to five vehicles (including the ego vehicle), five roadside units, and five drones. A single detection head covers AirV2X class IDs 1–6. [AirV2X configuration](cmmfnet_airv2x/configs/B.json)
 
 ## Installation
 
@@ -39,17 +34,19 @@ DATA=/path/to/AirV2X
 
 ## Training
 
-Train setting B on two GPUs with one timestamp per GPU. The camera encoder loads ImageNet weights for EfficientNet-B0 on the first run.
+Train for 25 epochs with Adam and one timestamp per GPU. The learning rate starts at 0.002 and drops by a factor of ten after epochs 15 and 20. The camera encoder loads ImageNet weights for EfficientNet-B0 on the first run.
+
+For two GPUs, use the distributed launcher.
 
 ```bash
 python -m torch.distributed.run --standalone --nproc_per_node=2 \
-    --module cmmfnet_airv2x.train --protocol B --data "$DATA" --run-dir runs/B
+    --module cmmfnet_airv2x.train --data "$DATA" --run-dir runs/B
 ```
 
-For a single GPU, run the training module directly. This example trains setting A.
+For a single GPU, run the training module directly.
 
 ```bash
-python -m cmmfnet_airv2x.train --protocol A --data "$DATA" --run-dir runs/A
+python -m cmmfnet_airv2x.train --data "$DATA" --run-dir runs/B
 ```
 
 Add `--resume` to the original command to continue from `latest.pth`. Each run saves its configuration, per-epoch checkpoints, and validation metrics. The checkpoint with the highest validation AP@0.5 is saved as `best_val.pth`.

@@ -73,7 +73,7 @@ Use a new output directory for each evaluation. The evaluator writes BEV AP at I
 
 ## AirV2X
 
-We also provide CMMFNet for air-ground collaborative detection. The default setting combines RGB and LiDAR from vehicles, roadside units, and drones. A second configuration pairs the ego vehicle with up to three drones. [Training, evaluation, and single-frame inference](airv2x/README.md)
+CMMFNet combines RGB images and LiDAR scans from vehicles, roadside units, and drones for collaborative detection on AirV2X. [Training, evaluation, and single-frame inference](airv2x/README.md)
 
 ## Citation
 

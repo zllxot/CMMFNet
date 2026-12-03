@@ -16,8 +16,8 @@ from torch.utils.data import DataLoader, DistributedSampler
 from .evaluate import atomic_json, evaluate_loader, fingerprint, make_eval_loader, to_device
 
 
-def load_config(protocol, data):
-    path = Path(__file__).parent / "configs" / (protocol + ".json")
+def load_config(data):
+    path = Path(__file__).parent / "configs" / "B.json"
     config = json.loads(path.read_text())
     root = data.expanduser().resolve()
     for key, split in (("root_dir", "train"), ("validate_dir", "val"), ("test_dir", "test")):
@@ -69,7 +69,7 @@ def train(args, lock_stack):
     if world > 1:
         dist.init_process_group("nccl", timeout=datetime.timedelta(hours=4))
         lock_stack.callback(dist.destroy_process_group)
-    config = load_config(args.protocol, args.data)
+    config = load_config(args.data)
     config_hash = fingerprint(config)
     params = config["train_params"]
     epochs = params["epoches"]
@@ -81,7 +81,7 @@ def train(args, lock_stack):
         exclusive = lock_stack.enter_context((run_dir / ".train.lock").open("a"))
         fcntl.flock(exclusive, fcntl.LOCK_EX | fcntl.LOCK_NB)
         meta_file = run_dir / "run.json"
-        meta = {"protocol": args.protocol, "config_hash": config_hash, "world_size": world,
+        meta = {"protocol": config["protocol"], "config_hash": config_hash, "world_size": world,
                 "effective_batch_size": world * params["batch_size"]}
         if meta_file.exists():
             if not args.resume:
@@ -120,7 +120,6 @@ def train(args, lock_stack):
     criterion = AirV2XCMMFNetLoss(config["loss"]["det"]["args"]).to(device)
     optimizer = train_utils.setup_optimizer(config, module)
     scheduler = train_utils.setup_lr_schedular(config, optimizer, n_iter_per_epoch=len(loader))
-    per_step = config["lr_scheduler"]["core_method"] == "cosineannealwarm"
     completed = global_step = 0
     if restoring:
         state = torch.load(resume_file, map_location="cpu")
@@ -152,15 +151,12 @@ def train(args, lock_stack):
             loss.backward()
             optimizer.step()
             global_step += 1
-            if per_step:
-                scheduler.step_update(global_step)
             if rank == 0:
                 values = {key: float(value) for key, value in criterion.loss_dict.items()}
                 print(f"train epoch={epoch} step={index}/{len(loader)} "
                       f"lr={optimizer.param_groups[0]['lr']:.7g} losses={values}", flush=True)
             del output, loss, batch
-        if not per_step:
-            scheduler.step()
+        scheduler.step()
         if rank == 0:
             weights = {"epoch": epoch, "model": module.state_dict(), "config_hash": config_hash}
             save_checkpoint(weights, run_dir / f"epoch_{epoch:03d}.pth")
@@ -178,7 +174,8 @@ def train(args, lock_stack):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, required=True)
-    parser.add_argument("--protocol", default="B", choices=("A", "B"))
+    # Accept the original command line used to resume existing B runs.
+    parser.add_argument("--protocol", choices=("B",), help=argparse.SUPPRESS)
     parser.add_argument("--run-dir", type=Path, required=True)
     parser.add_argument("--resume", action="store_true")
     # torch.distributed.launch in older AirV2X environments injects this argument.

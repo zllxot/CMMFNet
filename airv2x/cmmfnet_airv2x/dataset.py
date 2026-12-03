@@ -22,7 +22,7 @@ class AirV2XCMMFNet(IntermediateFusionDatasetAirv2x):
     def __init__(self, params, visualize=False, train=True):
         super().__init__(params, visualize, train)
         if self.async_flag or self.loc_err_flag or self.ego_type != "vehicle":
-            raise ValueError("CMMFNet protocols require synchronous sensors and a vehicle ego")
+            raise ValueError("CMMFNet requires synchronous sensors and a vehicle ego")
         self.aug = dict(vehicle=self.veh_data_aug_conf, rsu=self.rsu_data_aug_conf,
                         drone=self.drone_data_aug_conf)
         self.anchors = self.post_processor.generate_anchor_box().astype(np.float32)
