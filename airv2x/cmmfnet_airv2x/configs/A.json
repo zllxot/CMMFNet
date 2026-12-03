@@ -1,0 +1,238 @@
+{
+  "active_sensors": [
+    "lidar",
+    "cam"
+  ],
+  "bevcam_fov": 110,
+  "collaborators": [
+    "vehicle",
+    "drone"
+  ],
+  "data_augment": [
+    {
+      "ALONG_AXIS_LIST": [
+        "x"
+      ],
+      "NAME": "random_world_flip"
+    },
+    {
+      "NAME": "random_world_rotation",
+      "WORLD_ROT_ANGLE": [
+        -0.78539816,
+        0.78539816
+      ]
+    },
+    {
+      "NAME": "random_world_scaling",
+      "WORLD_SCALE_RANGE": [
+        0.95,
+        1.05
+      ]
+    }
+  ],
+  "ego_type": "vehicle",
+  "fusion": {
+    "args": {
+      "cds_visibility": "vehicle_boxes",
+      "collaborative_depth": true,
+      "cur_ego_pose_flag": true,
+      "depth_label_source": "collaborative",
+      "drone_data_aug_conf": {
+        "H": 720,
+        "W": 1280,
+        "bot_pct_lim": [
+          0.0,
+          0.05
+        ],
+        "final_dim": [
+          352,
+          640
+        ],
+        "rand_flip": false,
+        "resize_lim": [
+          0.65,
+          0.7
+        ],
+        "rot_lim": [
+          -3.6,
+          3.6
+        ]
+      },
+      "proj_first": true,
+      "rsu_data_aug_conf": {
+        "H": 720,
+        "W": 1280,
+        "bot_pct_lim": [
+          0.0,
+          0.05
+        ],
+        "final_dim": [
+          352,
+          640
+        ],
+        "rand_flip": false,
+        "resize_lim": [
+          0.65,
+          0.7
+        ],
+        "rot_lim": [
+          0,
+          0
+        ]
+      },
+      "veh_data_aug_conf": {
+        "H": 720,
+        "W": 1280,
+        "bot_pct_lim": [
+          0.0,
+          0.05
+        ],
+        "final_dim": [
+          352,
+          640
+        ],
+        "rand_flip": false,
+        "resize_lim": [
+          0.65,
+          0.7
+        ],
+        "rot_lim": [
+          -3.6,
+          3.6
+        ]
+      }
+    },
+    "core_method": "AirV2XCMMFNet"
+  },
+  "loss": {
+    "det": {
+      "args": {
+        "auxiliary": "cds_mcl",
+        "cds_weight": 0.5,
+        "cls_weight": 1.0,
+        "mcl_weight": 0.01,
+        "reg": 2.0
+      },
+      "core_method": "airv2x_cmmfnet_loss"
+    }
+  },
+  "lr_scheduler": {
+    "core_method": "cosineannealwarm",
+    "epoches": 30,
+    "lr_min": 2e-05,
+    "warmup_epoches": 5,
+    "warmup_lr": 2e-05
+  },
+  "model": {
+    "args": {
+      "auxiliary": "cds_mcl",
+      "camera_chunk_size": 2,
+      "lidar_range": [
+        -140.8,
+        -38.4,
+        -3,
+        140.8,
+        38.4,
+        1
+      ],
+      "shifted_windows": true,
+      "voxel_size": [
+        0.4,
+        0.4,
+        4
+      ],
+      "window_size": 8
+    },
+    "core_method": "airv2x_cmmfnet_model"
+  },
+  "name": "cmmfnet_airv2x_A",
+  "optimizer": {
+    "args": {
+      "eps": 1e-10,
+      "weight_decay": 0.0001
+    },
+    "core_method": "Adam",
+    "lr": 0.001
+  },
+  "postprocess": {
+    "anchor_args": {
+      "D": 1,
+      "H": 192,
+      "W": 704,
+      "cav_lidar_range": [
+        -140.8,
+        -38.4,
+        -3,
+        140.8,
+        38.4,
+        1
+      ],
+      "feature_stride": 2,
+      "h": 1.56,
+      "l": 3.9,
+      "num": 2,
+      "r": [
+        0,
+        90
+      ],
+      "vd": 4,
+      "vh": 0.4,
+      "vw": 0.4,
+      "w": 1.6
+    },
+    "core_method": "VoxelPostprocessor",
+    "ego_type": "vehicle",
+    "max_num": 300,
+    "nms_thresh": 0.15,
+    "order": "hwl",
+    "target_args": {
+      "neg_threshold": 0.45,
+      "obj_threshold": 0.2,
+      "pos_threshold": 0.6,
+      "score_threshold": 0.2
+    }
+  },
+  "preprocess": {
+    "args": {
+      "max_points_per_voxel": 32,
+      "max_voxel_test": 100000,
+      "max_voxel_train": 60000,
+      "voxel_size": [
+        0.4,
+        0.4,
+        4
+      ]
+    },
+    "cav_lidar_range": [
+      -140.8,
+      -38.4,
+      -3,
+      140.8,
+      38.4,
+      1
+    ],
+    "core_method": "SpVoxelPreprocessor",
+    "ego_type": "vehicle"
+  },
+  "protocol": "A",
+  "task": "det",
+  "train_params": {
+    "batch_size": 1,
+    "epoches": 30,
+    "eval_freq": 1,
+    "max_cav": {
+      "drone": 3,
+      "rsu": 0,
+      "vehicle": 1
+    },
+    "max_cav_num": 4,
+    "save_freq": 1,
+    "worker_num": 3
+  },
+  "vehicle_class_ids": [
+    3,
+    4,
+    5,
+    6
+  ]
+}

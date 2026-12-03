@@ -6,7 +6,11 @@
 > Lei Zhang, Binglu Wang, Yongqiang Zhao, Yuan Yuan, Tianfei Zhou, and Zhijun Li <br>
 > *IEEE Transactions on Cybernetics*, vol. 55, no. 1, pp. 486–498, 2025.
 
-## Installation
+[OPV2V](#opv2v) · [AirV2X](airv2x/README.md)
+
+## OPV2V
+
+### Installation
 
 Use Linux x86-64 with a C compiler and an NVIDIA driver compatible with CUDA 11.3. The Conda environment includes Python 3.7 and PyTorch 1.12.1.
 
@@ -19,7 +23,7 @@ python -m pip install -r requirements.txt
 python -m pip install --no-deps --no-build-isolation -e .
 ```
 
-## Data preparation
+### Data preparation
 
 Download the LiDAR scans, camera images, and YAML annotations for all four OPV2V splits. Keep the original scene and agent directories inside each split. [OPV2V download and preparation guide](https://opencood.readthedocs.io/en/latest/md_files/data_intro.html#opv2v)
 
@@ -33,7 +37,7 @@ data/opv2v_data_dumping/
 
 If the downloaded Culver City folder is named `test_culvercity`, set `culver_dir` to that path or rename the folder as shown above. To use a different data location, update `root_dir`, `validate_dir`, `test_dir`, and `culver_dir`. [OPV2V configuration](opencood/hypes_yaml/cmmfnet_opv2v.yaml)
 
-## Training
+### Training
 
 The default configuration trains for 25 epochs with two scenes per GPU. The first run downloads ImageNet weights for the EfficientNet-B0 camera encoder.
 
@@ -52,7 +56,7 @@ python -m torch.distributed.run --standalone --nproc_per_node=2 \
 
 Each epoch writes a checkpoint and validation metrics to the run directory. To resume, add `--resume` to the original training command.
 
-## Evaluation
+### Evaluation
 
 Choose a checkpoint using `val/<epoch>/metrics.yaml`. The example below evaluates the single-GPU run's epoch-25 checkpoint on both OPV2V test splits.
 
@@ -67,9 +71,9 @@ done
 
 Use a new output directory for each evaluation. The evaluator writes BEV AP at IoU thresholds 0.5 and 0.7 as fractions in `metrics.json`. Use `--split validate` to evaluate the validation set.
 
-## Roadmap
+## AirV2X
 
-- [ ] Release AirV2X support after the air-ground experiments are complete.
+We also provide CMMFNet for air-ground collaborative detection. The default setting combines RGB and LiDAR from vehicles, roadside units, and drones. A second configuration pairs the ego vehicle with up to three drones. [Training, evaluation, and single-frame inference](airv2x/README.md)
 
 ## Citation
 
@@ -88,4 +92,4 @@ Use a new output directory for each evaluation. The evaluator writes BEV AP at I
 
 ## Acknowledgments
 
-We thank the OpenCOOD authors for the cooperative perception framework and the OPV2V dataset, the Lift-Splat-Shoot authors for the camera-to-BEV implementation, and the Fast R-CNN authors for the bounding-box overlap operator. [OpenCOOD](https://github.com/DerrickXuNu/OpenCOOD) · [Lift-Splat-Shoot](https://github.com/nv-tlabs/lift-splat-shoot) · [Fast R-CNN](https://github.com/rbgirshick/fast-rcnn)
+We thank the OpenCOOD and AirV2X teams for their datasets and collaborative perception code, the Lift-Splat-Shoot authors for the camera-to-BEV implementation, and the Fast R-CNN authors for the bounding-box overlap operator. [OpenCOOD](https://github.com/DerrickXuNu/OpenCOOD) · [AirV2X](https://github.com/taco-group/AirV2X-Perception) · [Lift-Splat-Shoot](https://github.com/nv-tlabs/lift-splat-shoot) · [Fast R-CNN](https://github.com/rbgirshick/fast-rcnn)
